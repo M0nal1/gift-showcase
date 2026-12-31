@@ -19,6 +19,7 @@ dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-heig
 dialog[open]{animation:rise .28s cubic-bezier(.2,.8,.2,1)}@keyframes rise{from{transform:translateY(40%);opacity:.4}}
 dialog .art{aspect-ratio:auto;height:min(100vw,38dvh)}.sheet{padding:18px 20px calc(20px + env(safe-area-inset-bottom))}h2{font-size:24px;line-height:1.2;margin:0}
 .close{position:absolute;right:12px;top:12px;z-index:2;width:44px;height:44px;border-radius:50%;background:rgb(0 0 0/.5);color:#fff;font-size:24px;text-align:center}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.ways button{min-height:60px;border-radius:14px;padding:8px 12px;background:var(--page);border:2px solid transparent}.ways button[aria-pressed=true]{border-color:var(--blue)}.ways span,.ways b{display:block}.ways b{font-size:20px}
 .price{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;margin-top:6px}.price button,.price input{height:52px;border-radius:12px;background:var(--page);text-align:center;font-size:22px;font-weight:600;color:inherit;border:0;width:100%}
 label{display:block;margin-top:18px;color:var(--soft);font-size:14px}.result{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:16px 0 4px}.result b{font-size:30px;white-space:nowrap}
 dl{margin:14px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--rule)}dt{color:var(--soft)}dd{margin:0;font-weight:600;text-align:right}
@@ -53,24 +54,27 @@ let live;const show=(g,old)=>{const s=$("sheet"),a=art(g,"large.jpg"),x=el("butt
  const facts=r=>el("dl","",...r.filter(Boolean).map(([k,v])=>el("div","",el("dt","",k),el("dd","",v))));
  if(old){body.append(el("div","result",el("span","soft",g.gain==null?"Цена покупки неизвестна":g.gain<0?"Минус":"Чистый плюс"),el("b",g.gain==null?"soft":color(g.gain),g.gain==null?"…":sign(g.gain,g.gaincur))),
   facts([g.buy!=null&&["Купил",num(g.buy,g.cur)],["Получил",num(g.got,g.sellin)],["Продал",g.date]]))}
- else if(g.price){const step=g.sellin===G?.1:5,inp=el("input");inp.inputMode="decimal";inp.id="cost";const b=el("b"),got=el("dd"),read=()=>parseFloat(inp.value.replace(",","."))||0;
+ else if(g.price){const all=[...(g.ways??[])].sort((a,b)=>(a.sellin===G)-(b.sellin===G)),box=el("div");
+ if(all.length>1){const row=el("div","ways",...all.map(w=>{const[v,c]=gain({...g,...w},w.price),b=el("button","",el("span","soft",w.sellin===G?"За граммы":"За звёзды"),el("b",color(v),sign(v*(c===G?D.rate:1),"★")));
+  b.onclick=()=>{pick({...g,...w});[...row.children].forEach(k=>k.setAttribute("aria-pressed",k===b))};b.setAttribute("aria-pressed",w.sellin===g.sellin);return b}));body.append(row)}
+ body.append(box);const pick=g=>{box.replaceChildren();const step=g.sellin===G?.1:5,inp=el("input");inp.inputMode="decimal";inp.id="cost";const b=el("b"),got=el("dd"),read=()=>parseFloat(inp.value.replace(",","."))||0;
   const go=el("button","go"),hint=el("p","hint"),calc=()=>{const p=read(),[v,c,r]=gain(g,p);b.textContent=sign(v,c);b.className=color(v);got.textContent=num(r,g.sellin);if(!go.disabled)go.textContent=(g.listed?"Сменить цену на ":"Продать за ")+num(p,g.sellin)};
   const put=v=>{inp.value=String(Math.max(0,Math.round(v*10)/10)).replace(".",",");calc()};inp.oninput=calc;
   const minus=el("button","","−"),plus=el("button","","+");minus.setAttribute("aria-label","Дешевле");plus.setAttribute("aria-label","Дороже");minus.onclick=()=>put(read()-step);plus.onclick=()=>put(read()+step);
   const l=el("label","","За сколько продать, "+(g.sellin===G?"граммы":"звёзды"));l.htmlFor="cost";
   const f=facts([["Получишь",""],["Купил",num(g.buy,g.cur)],["Мой совет",num(g.price,g.sellin)],g.days&&["Обычно ждать",g.days+" дн."]]);f.querySelector("dd").replaceWith(got);
-  body.append(...[l,el("div","price",minus,inp,plus),el("div","result",el("span","soft","Заработаешь"),b),go,hint,g.note?el("p","hint",g.note):null,f].filter(Boolean));
+  box.append(...[l,el("div","price",minus,inp,plus),el("div","result",el("span","soft","Заработаешь"),b),go,hint,g.note?el("p","hint",g.note):null,f].filter(Boolean));
   const locked=g.lock>Date.now()/1000;if(locked){go.disabled=true;go.textContent="Продать можно "+state(g).toLowerCase()}
   else hint.textContent=g.listed?"Там же можно снять с продажи":"Скопирую цену и открою подарок в Telegram";
-  go.onclick=async()=>{const url="https://t.me/nft/"+g.slug;try{await navigator.clipboard.writeText(inp.value);hint.textContent="Цена скопирована"}catch{hint.textContent="Впиши цену "+inp.value+" в Telegram"}app?app.openTelegramLink(url):open(url,"_blank","noopener")};put(g.price)}
+  go.onclick=async()=>{const url="https://t.me/nft/"+g.slug;try{await navigator.clipboard.writeText(inp.value);hint.textContent="Цена скопирована"}catch{hint.textContent="Впиши цену "+inp.value+" в Telegram"}app?app.openTelegramLink(url):open(url,"_blank","noopener")};put(g.price)};pick(g)}
  else body.append(facts([["Купил",num(g.buy,g.cur)]]),el("p","hint","Продаж таких подарков мало, цену не подскажу"));
  s.replaceChildren(x,a,body);s.showModal();s.scrollTop=0;live?.destroy();live=null;play(a,g,true).then(v=>live=v)};
 $("sheet").onclose=()=>{live?.destroy();live=null};$("sheet").onclick=e=>{if(e.target===$("sheet"))$("sheet").close()};
 $("since").textContent="Заработал"+(D.since?" с "+D.since:"");$("total").textContent=sign(D.total,"★");$("total").classList.add(color(D.total));
 const left=D.gifts.filter(g=>g.price).reduce((s,g)=>{const[v,c]=gain(g,g.price);return s+v*(c===G?D.rate:1)},0);
 $("sum").textContent=(D.gifts.length?"Если продать всё по моим ценам, будет ещё "+sign(left,"★")+". ":"")+"Цены на "+D.at;
-const cards=D.gifts.map(g=>{const a=art(g,"medium.jpg"),t=state(g);if(t)a.append(el("span","tag",t));let r=el("strong","soft","Цены нет");if(g.price){const[v,c]=gain(g,g.price);r=el("strong",color(v),sign(v,c))}
- const n=el("button","gift",a,el("span","text",el("b","",g.title),el("small","","Купил за "+num(g.buy,g.cur)),r));n.onclick=()=>show(g);n.box=a;n.g=g;return n});
+const cards=D.gifts.map(g=>{const a=art(g,"medium.jpg"),t=state(g);if(t)a.append(el("span","tag",t));let r=el("strong","soft","Цены нет");if(g.price){const[v,c]=gain(g,g.price);r=el("strong",color(v),sign(v*(c===G?D.rate:1),"★"))}
+ const n=el("button","gift",a,el("span","text",el("b","",g.title),el("small","","Купил за "+num(g.buy,g.cur)),r,g.price?el("small","","если продать за "+num(g.price,g.sellin)):null));n.onclick=()=>show(g);n.box=a;n.g=g;return n});
 $("mine").append(...(cards.length?cards:[el("p","empty","Пока пусто. Купи подарок, и он появится здесь")]));
 $("past").append(...(D.sold.length?D.sold.map(g=>{const i=new Image();i.src=file(g.slug,"small.jpg");i.alt="";i.loading="lazy";const n=el("button","row",i,el("span","",el("b","",g.title),el("small","",(g.buy!=null?num(g.buy,g.cur)+" → ":"Получил ")+num(g.got,g.sellin)),el("small","",g.date)),el("strong",g.gain==null?"soft":color(g.gain),g.gain==null?"?":sign(g.gain,g.gaincur)));n.onclick=()=>show(g,true);return n}):[el("p","empty","Продаж пока нет")]));
 const tab=i=>[["t0","mine"],["t1","past"]].forEach(([b,p],k)=>{$(b).setAttribute("aria-selected",k===i);$(p).hidden=k!==i});$("t0").onclick=()=>tab(0);$("t1").onclick=()=>tab(1);tab(0);
