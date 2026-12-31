@@ -59,7 +59,7 @@ let live;const show=(g,old)=>{const s=$("sheet"),a=art(g,"large.jpg"),x=el("butt
   const minus=el("button","","−"),plus=el("button","","+");minus.setAttribute("aria-label","Дешевле");plus.setAttribute("aria-label","Дороже");minus.onclick=()=>put(read()-step);plus.onclick=()=>put(read()+step);
   const l=el("label","","За сколько продать, "+(g.sellin===G?"граммы":"звёзды"));l.htmlFor="cost";
   const f=facts([["Получишь",""],["Купил",num(g.buy,g.cur)],["Мой совет",num(g.price,g.sellin)],g.days&&["Обычно ждать",g.days+" дн."]]);f.querySelector("dd").replaceWith(got);
-  body.append(l,el("div","price",minus,inp,plus),el("div","result",el("span","soft","Заработаешь"),b),go,hint,f);
+  body.append(...[l,el("div","price",minus,inp,plus),el("div","result",el("span","soft","Заработаешь"),b),go,hint,g.note?el("p","hint",g.note):null,f].filter(Boolean));
   const locked=g.lock>Date.now()/1000;if(locked){go.disabled=true;go.textContent="Продать можно "+state(g).toLowerCase()}
   else hint.textContent=g.listed?"Там же можно снять с продажи":"Скопирую цену и открою подарок в Telegram";
   go.onclick=async()=>{const url="https://t.me/nft/"+g.slug;try{await navigator.clipboard.writeText(inp.value);hint.textContent="Цена скопирована"}catch{hint.textContent="Впиши цену "+inp.value+" в Telegram"}app?app.openTelegramLink(url):open(url,"_blank","noopener")};put(g.price)}
