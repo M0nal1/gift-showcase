@@ -1,0 +1,82 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name=referrer content=no-referrer><title>Мои подарки</title><style>
+:root{color-scheme:light dark;--page:#eef1f5;--card:#fff;--ink:#14202e;--soft:#5b6877;--rule:#dde3ea;--blue:#1c62c9;--on:#fff;--up:#0b7a43;--down:#c02f2f}
+@media(prefers-color-scheme:dark){:root{--page:#0f161e;--card:#18222d;--ink:#eaf0f6;--soft:#9aa9b8;--rule:#2a3745;--blue:#6aa8ff;--on:#0f161e;--up:#4fcf8b;--down:#ff8078}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:640px;margin:auto;padding:20px 16px calc(32px + env(safe-area-inset-bottom))}button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:left}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}.up{color:var(--up)}.down{color:var(--down)}.soft,small{color:var(--soft)}small{font-size:14px;display:block}
+h1{font-size:16px;font-weight:400;margin:0}.total{font-size:44px;font-weight:700;line-height:1.1;letter-spacing:-.02em;margin:2px 0 6px}
+nav{display:grid;grid-template-columns:1fr 1fr;background:var(--rule);border-radius:12px;padding:3px;margin:20px 0 16px}nav button{min-height:44px;text-align:center;border-radius:10px;color:var(--soft)}
+nav button[aria-selected=true]{background:var(--card);color:var(--ink);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+.gift{background:var(--card);border-radius:18px;overflow:hidden;display:block;width:100%;transition:transform .16s ease-out}.gift:active{transform:scale(.97)}
+.art{position:relative;aspect-ratio:1;overflow:hidden;background:var(--rule)}.art img,.art>div{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.art svg{display:block}
+.gift .text{padding:10px 12px 12px;display:block}.gift b,.gift strong{display:block}.gift b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gift strong{font-size:18px;margin-top:6px}
+.tag{position:absolute;left:8px;top:8px;background:rgb(0 0 0/.62);color:#fff;font-size:13px;padding:3px 9px;border-radius:9px}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:10px 0;border-top:1px solid var(--rule)}.row img{width:56px;height:56px;border-radius:12px}.row strong{font-size:18px;white-space:nowrap}
+.row b,.row small{display:block}.empty{background:var(--card);border-radius:18px;padding:24px}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:94dvh;overflow:auto;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0}dialog::backdrop{background:rgb(0 0 0/.6)}
+dialog[open]{animation:rise .28s cubic-bezier(.2,.8,.2,1)}@keyframes rise{from{transform:translateY(40%);opacity:.4}}
+dialog .art{aspect-ratio:auto;height:min(100vw,38dvh)}.sheet{padding:18px 20px calc(20px + env(safe-area-inset-bottom))}h2{font-size:24px;line-height:1.2;margin:0}
+.close{position:absolute;right:12px;top:12px;z-index:2;width:44px;height:44px;border-radius:50%;background:rgb(0 0 0/.5);color:#fff;font-size:24px;text-align:center}
+.price{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;margin-top:6px}.price button,.price input{height:52px;border-radius:12px;background:var(--page);text-align:center;font-size:22px;font-weight:600;color:inherit;border:0;width:100%}
+label{display:block;margin-top:18px;color:var(--soft);font-size:14px}.result{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:16px 0 4px}.result b{font-size:30px;white-space:nowrap}
+dl{margin:14px 0 0}dl div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--rule)}dt{color:var(--soft)}dd{margin:0;font-weight:600;text-align:right}
+.go{display:block;width:100%;min-height:54px;border-radius:14px;background:var(--blue);color:var(--on);font-weight:600;text-align:center;margin-top:16px;font-size:18px}.go[disabled]{background:var(--rule);color:var(--soft);cursor:default}.hint{font-size:14px;color:var(--soft);margin:10px 0 0;text-align:center}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}.gift{transition:none}}
+</style><main><h1 id=since></h1><div class=total id=total></div><small id=sum></small>
+<nav role=tablist><button role=tab id=t0 aria-controls=mine>Мои подарки</button><button role=tab id=t1 aria-controls=past>История</button></nav>
+<section id=mine class=grid></section><section id=past hidden></section></main><dialog id=sheet aria-labelledby=name></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie_light.min.js" integrity="sha512-Pe5arL9TnWlLgXT1VY0d50tfo6J9bh0qM7irYJuACQcGz7mbIahBXZmNeav+46mTQBtPY170Vi89KDa4kd4QVg==" crossorigin=anonymous></script><script type=module>
+// Данные приходят в самой ссылке после решётки: браузер эту часть никуда не отправляет, на сайте их нет.
+const read=async()=>{const d=location.hash.match(/[#&]d=([\w-]+)/)?.[1];if(!d)return null;
+ const bytes=Uint8Array.from(atob(d.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+ const data=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"))).json();
+ const ok=g=>/^[A-Za-z]{2,40}-\d{1,9}$/.test(g.slug);data.gifts=data.gifts.filter(ok);data.sold=data.sold.filter(ok);return data};
+const D=await read().catch(()=>null);
+if(!D){document.querySelector("nav").hidden=true;document.getElementById("since").textContent="Открой витрину в боте кнопкой «Подарки»";throw new Error("нет данных")}
+if(location.hash.includes("tgWebApp"))await new Promise(r=>{const s=document.createElement("script");s.src="https://telegram.org/js/telegram-web-app.js";s.onload=s.onerror=r;document.head.append(s);setTimeout(r,3000)});
+const app=window.Telegram?.WebApp;app?.ready();app?.expand();
+const $=i=>document.getElementById(i),G="GRAM",calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const el=(tag,cls,...kids)=>{const n=document.createElement(tag);if(cls)n.className=cls;n.append(...kids.filter(k=>k!=null));return n};
+const num=(v,c)=>Math.abs(v).toLocaleString("ru",{maximumFractionDigits:c===G?2:0})+"\u00a0"+c,sign=(v,c)=>(v<0?"−":"+")+num(v,c),color=v=>v<0?"down":"up";
+const file=(s,k)=>"https://nft.fragment.com/gift/"+s.toLowerCase()+"."+k,cache={};
+const art=(g,size)=>{const i=new Image();i.src=file(g.slug,size);i.alt="";i.loading="lazy";return el("div","art",i)};
+// живая анимация подарка поверх картинки; не загрузилась, значит остаётся картинка
+const play=async(box,g,loop)=>{if(calm||!window.lottie)return;try{const d=await(cache[g.slug]??=fetch(file(g.slug,"lottie.json")).then(r=>r.json()));if(!box.isConnected)return;
+ const w=el("div");box.append(w);const a=lottie.loadAnimation({container:w,renderer:"svg",loop,autoplay:true,animationData:structuredClone(d),rendererSettings:{preserveAspectRatio:"xMidYMid slice"}});return a}catch{delete cache[g.slug]}};
+// чистая прибыль при продаже за price: в валюте покупки, а если валюты разные, то в звёздах
+const gain=(g,price)=>{const got=price*(1-g.fee);return g.sellin===g.cur?[got-g.buy,g.cur,got]:[got*(g.sellin===G?D.rate:1)-g.buy*(g.cur===G?D.rate:1),"★",got]};
+const state=g=>g.lock>Date.now()/1000?"С "+new Date(g.lock*1000).toLocaleDateString("ru",{day:"numeric",month:"long",timeZone:"Europe/Moscow"}):g.listed?"Продаётся":null;
+let live;const show=(g,old)=>{const s=$("sheet"),a=art(g,"large.jpg"),x=el("button","close","×");x.setAttribute("aria-label","Закрыть");x.onclick=()=>s.close();
+ const h=el("h2","",g.title);h.id="name";const body=el("div","sheet",h,el("small","",[g.model,"№\u00a0"+g.num].filter(Boolean).join(", ")));
+ const facts=r=>el("dl","",...r.filter(Boolean).map(([k,v])=>el("div","",el("dt","",k),el("dd","",v))));
+ if(old){body.append(el("div","result",el("span","soft",g.gain==null?"Цена покупки неизвестна":g.gain<0?"Минус":"Чистый плюс"),el("b",g.gain==null?"soft":color(g.gain),g.gain==null?"…":sign(g.gain,g.gaincur))),
+  facts([g.buy!=null&&["Купил",num(g.buy,g.cur)],["Получил",num(g.got,g.sellin)],["Продал",g.date]]))}
+ else if(g.price){const step=g.sellin===G?.1:5,inp=el("input");inp.inputMode="decimal";inp.id="cost";const b=el("b"),got=el("dd"),read=()=>parseFloat(inp.value.replace(",","."))||0;
+  const go=el("button","go"),hint=el("p","hint"),calc=()=>{const p=read(),[v,c,r]=gain(g,p);b.textContent=sign(v,c);b.className=color(v);got.textContent=num(r,g.sellin);if(!go.disabled)go.textContent=(g.listed?"Сменить цену на ":"Продать за ")+num(p,g.sellin)};
+  const put=v=>{inp.value=String(Math.max(0,Math.round(v*10)/10)).replace(".",",");calc()};inp.oninput=calc;
+  const minus=el("button","","−"),plus=el("button","","+");minus.setAttribute("aria-label","Дешевле");plus.setAttribute("aria-label","Дороже");minus.onclick=()=>put(read()-step);plus.onclick=()=>put(read()+step);
+  const l=el("label","","За сколько продать, "+(g.sellin===G?"граммы":"звёзды"));l.htmlFor="cost";
+  const f=facts([["Получишь",""],["Купил",num(g.buy,g.cur)],["Мой совет",num(g.price,g.sellin)],g.days&&["Обычно ждать",g.days+" дн."]]);f.querySelector("dd").replaceWith(got);
+  body.append(l,el("div","price",minus,inp,plus),el("div","result",el("span","soft","Заработаешь"),b),go,hint,f);
+  const locked=g.lock>Date.now()/1000;if(locked){go.disabled=true;go.textContent="Продать можно "+state(g).toLowerCase()}
+  else hint.textContent=g.listed?"Там же можно снять с продажи":"Скопирую цену и открою подарок в Telegram";
+  go.onclick=async()=>{const url="https://t.me/nft/"+g.slug;try{await navigator.clipboard.writeText(inp.value);hint.textContent="Цена скопирована"}catch{hint.textContent="Впиши цену "+inp.value+" в Telegram"}app?app.openTelegramLink(url):open(url,"_blank","noopener")};put(g.price)}
+ else body.append(facts([["Купил",num(g.buy,g.cur)]]),el("p","hint","Продаж таких подарков мало, цену не подскажу"));
+ s.replaceChildren(x,a,body);s.showModal();s.scrollTop=0;live?.destroy();live=null;play(a,g,true).then(v=>live=v)};
+$("sheet").onclose=()=>{live?.destroy();live=null};$("sheet").onclick=e=>{if(e.target===$("sheet"))$("sheet").close()};
+$("since").textContent="Заработал"+(D.since?" с "+D.since:"");$("total").textContent=sign(D.total,"★");$("total").classList.add(color(D.total));
+const left=D.gifts.filter(g=>g.price).reduce((s,g)=>{const[v,c]=gain(g,g.price);return s+v*(c===G?D.rate:1)},0);
+$("sum").textContent=(D.gifts.length?"Если продать всё по моим ценам, будет ещё "+sign(left,"★")+". ":"")+"Цены на "+D.at;
+const cards=D.gifts.map(g=>{const a=art(g,"medium.jpg"),t=state(g);if(t)a.append(el("span","tag",t));let r=el("strong","soft","Цены нет");if(g.price){const[v,c]=gain(g,g.price);r=el("strong",color(v),sign(v,c))}
+ const n=el("button","gift",a,el("span","text",el("b","",g.title),el("small","","Купил за "+num(g.buy,g.cur)),r));n.onclick=()=>show(g);n.box=a;n.g=g;return n});
+$("mine").append(...(cards.length?cards:[el("p","empty","Пока пусто. Купи подарок, и он появится здесь")]));
+$("past").append(...(D.sold.length?D.sold.map(g=>{const i=new Image();i.src=file(g.slug,"small.jpg");i.alt="";i.loading="lazy";const n=el("button","row",i,el("span","",el("b","",g.title),el("small","",(g.buy!=null?num(g.buy,g.cur)+" → ":"Получил ")+num(g.got,g.sellin)),el("small","",g.date)),el("strong",g.gain==null?"soft":color(g.gain),g.gain==null?"?":sign(g.gain,g.gaincur)));n.onclick=()=>show(g,true);return n}):[el("p","empty","Продаж пока нет")]));
+const tab=i=>[["t0","mine"],["t1","past"]].forEach(([b,p],k)=>{$(b).setAttribute("aria-selected",k===i);$(p).hidden=k!==i});$("t0").onclick=()=>tab(0);$("t1").onclick=()=>tab(1);tab(0);
+// в сетке двигается один подарок за раз, по очереди: так не тормозит на простом телефоне
+const seen=new Set,io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target)),{threshold:.6});cards.forEach(c=>io.observe(c));
+let turn=-1;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{while(!calm&&cards.length){const next=cards.map((_,k)=>(turn+1+k)%cards.length).find(k=>seen.has(cards[k]));if(next==null||$("sheet").open||document.hidden){await wait(400);continue}
+ turn=next;const c=cards[next],a=await play(c.box,c.g,false);if(!a){await wait(600);continue}await Promise.race([new Promise(r=>a.addEventListener("complete",r)),wait(6000)]);const w=c.box.querySelector(":scope>div");a.destroy();w?.remove()}})();
+</script></html>
